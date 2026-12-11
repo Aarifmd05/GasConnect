@@ -1,0 +1,165 @@
+
+.technician-reviews {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.reviews-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.reviews-heading h2 {
+  color: #17365d;
+  font-size: 24px;
+  margin: 0 0 6px;
+}
+
+.reviews-heading p {
+  color: #64748b;
+  margin: 0;
+}
+
+.reviews-refresh {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 1px solid #dbe3ec;
+  border-radius: 8px;
+  background: white;
+  color: #17365d;
+  cursor: pointer;
+}
+
+.reviews-refresh:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.reviews-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.reviews-summary-rating,
+.reviews-summary-total {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 22px;
+  text-align: center;
+  color: #17365d;
+}
+
+.reviews-summary-rating > svg {
+  color: #f59e0b;
+}
+
+.reviews-summary-total > svg {
+  color: #2563eb;
+}
+
+.reviews-summary h2 {
+  font-size: 28px;
+  margin: 8px 0 4px;
+}
+
+.reviews-summary p {
+  color: #64748b;
+  margin: 0;
+}
+
+.reviews-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.review-card {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.review-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.review-card-header h3 {
+  color: #17365d;
+  font-size: 16px;
+  margin: 0 0 5px;
+}
+
+.review-card-header p {
+  color: #94a3b8;
+  font-size: 13px;
+  margin: 0;
+}
+
+.review-rating {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #f59e0b;
+  font-weight: 600;
+}
+
+.review-comment {
+  color: #475569;
+  line-height: 1.6;
+  margin: 16px 0 0;
+}
+
+.reviews-message,
+.reviews-empty,
+.reviews-error {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 35px 20px;
+  text-align: center;
+  color: #64748b;
+}
+
+.reviews-empty svg {
+  color: #94a3b8;
+}
+
+.reviews-empty h3 {
+  color: #17365d;
+  margin-bottom: 8px;
+}
+
+.reviews-error button {
+  padding: 9px 16px;
+  border: none;
+  border-radius: 7px;
+  background: #17365d;
+  color: white;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .reviews-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .reviews-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .review-card-header {
+    align-items: flex-start;
+  }
+}

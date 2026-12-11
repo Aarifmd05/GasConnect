@@ -8,18 +8,126 @@ import {
   Phone,
   UserRound,
   Wrench,
-  CheckCircle,
-  Circle,
+  CheckCircle2,
+  ClipboardList,
+  Navigation,
+  ShieldCheck,
   RefreshCw,
   AlertCircle,
   Camera,
   UserCheck
 } from 'lucide-react';
 
+import L from 'leaflet';
+import {
+  MapContainer,
+  TileLayer,
+  Marker,
+  Popup,
+  useMap
+} from 'react-leaflet';
+
+import 'leaflet/dist/leaflet.css';
+
 import './TrackTechnician.css';
 
 const API_URL = 'http://localhost:3006/api';
 const SERVER_URL = 'http://localhost:3006';
+
+const technicianIcon = L.divIcon({
+  className: 'technician-location-icon',
+  html: '<div>🚐</div>',
+  iconSize: [40, 40],
+  iconAnchor: [20, 20]
+});
+
+const MapUpdater = ({ latitude, longitude }) => {
+  const map = useMap();
+
+  useEffect(() => {
+    map.setView([latitude, longitude], map.getZoom());
+  }, [latitude, longitude, map]);
+
+  return null;
+};
+
+const TechnicianLiveMap = ({ booking }) => {
+  const tracking = booking.liveTracking || {};
+
+  const latitude = tracking.latitude;
+  const longitude = tracking.longitude;
+
+  const validLocation =
+    typeof latitude === 'number' &&
+    typeof longitude === 'number' &&
+    Number.isFinite(latitude) &&
+    Number.isFinite(longitude) &&
+    latitude >= -90 &&
+    latitude <= 90 &&
+    longitude >= -180 &&
+    longitude <= 180;
+
+  return (
+    <div className="tracking-map-section">
+      <div className="tracking-section-heading">
+        <MapPin size={19} />
+        <h4>Technician Live Location</h4>
+      </div>
+
+      {!validLocation ? (
+        <div className="tracking-map-empty">
+          <Navigation size={28} />
+          <strong>Waiting for technician location</strong>
+          <p>
+            The map will appear when your technician starts sharing GPS location.
+          </p>
+        </div>
+      ) : (
+        <>
+          <div className="tracking-map-status">
+            <span className={tracking.isActive ? 'location-active' : 'location-inactive'} />
+            {tracking.isActive
+              ? 'Live location sharing is active'
+              : 'Location sharing is paused. Showing last known location.'}
+          </div>
+
+          <MapContainer
+            center={[latitude, longitude]}
+            zoom={15}
+            scrollWheelZoom={true}
+            className="tracking-live-map"
+            key={booking._id}
+          >
+            <TileLayer
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            />
+
+            <MapUpdater
+              latitude={latitude}
+              longitude={longitude}
+            />
+
+            <Marker
+              position={[latitude, longitude]}
+              icon={technicianIcon}
+            >
+              <Popup>
+                Your technician's location
+              </Popup>
+            </Marker>
+          </MapContainer>
+
+          <p className="tracking-map-updated">
+            Last updated: {tracking.lastUpdated
+              ? new Date(tracking.lastUpdated).toLocaleTimeString('en-IN')
+              : 'Not available'}
+          </p>
+        </>
+      )}
+    </div>
+  );
+};
 
 const TrackTechnician = () => {
   const [bookings, setBookings] = useState([]);
@@ -31,11 +139,19 @@ const TrackTechnician = () => {
     fetchBookings();
   }, []);
 
-  const fetchBookings = async (isRefresh = false) => {
+  useEffect(() => {
+    const interval = setInterval(() => {
+      fetchBookings(false, true);
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  const fetchBookings = async (isRefresh = false, silent = false) => {
     try {
-      if (isRefresh) {
+      if (isRefresh && !silent) {
         setRefreshing(true);
-      } else {
+      } else if (!isRefresh && !silent) {
         setLoading(true);
       }
 
@@ -67,8 +183,10 @@ const TrackTechnician = () => {
         'Unable to load tracking information.'
       );
     } finally {
-      setLoading(false);
-      setRefreshing(false);
+      if (!silent) {
+        setLoading(false);
+        setRefreshing(false);
+      }
     }
   };
 
@@ -103,81 +221,114 @@ const TrackTechnician = () => {
       : `${SERVER_URL}${url.startsWith('/') ? '' : '/'}${url}`;
   };
 
-  const statusSteps = [
-    { id: 'pending', label: 'Booking Submitted' },
-    { id: 'assigned', label: 'Technician Assigned' },
-    { id: 'accepted', label: 'Technician Accepted' },
-    { id: 'in-progress', label: 'Repair In Progress' },
-    { id: 'completed', label: 'Repair Completed' }
+  // Seven progress stages
+  const progressStages = [
+    { label: 'Booking Received', icon: ClipboardList },
+    { label: 'Technician Assigned', icon: UserRound },
+    { label: 'Booking Accepted', icon: CheckCircle2 },
+    { label: 'Technician On The Way', icon: Navigation },
+    { label: 'Technician Arrived', icon: MapPin },
+    { label: 'Repair In Progress', icon: Wrench },
+    { label: 'Repair Completed', icon: ShieldCheck }
   ];
 
-  const getCurrentStep = (status) => {
-    const steps = {
-      pending: 0,
-      assigned: 1,
-      accepted: 2,
-      'in-progress': 3,
-      completed: 4
-    };
+  // Get current progress based on booking status and live tracking
+  const getCurrentProgressIndex = (booking) => {
+    const status = booking.status;
+    const tracking = booking.liveTracking || {};
 
-    return steps[status] ?? 0;
+    if (status === 'completed') return 6;
+
+    if (status === 'in-progress') return 5;
+
+    if (tracking.stoppedAt && !tracking.isActive) return 4;
+
+    if (tracking.isActive || tracking.startedAt) return 3;
+
+    if (status === 'accepted') return 2;
+
+    if (status === 'assigned' && booking.technician) return 1;
+
+    return 0;
   };
 
-  const getStatusMessage = (status) => {
-    const messages = {
-      pending: 'Your booking is waiting for technician assignment.',
-      assigned: 'A technician has been assigned. Waiting for acceptance.',
-      accepted: 'Your technician has accepted the repair request.',
-      'in-progress': 'Your appliance repair is currently in progress.'
-    };
+  const getProgressMessage = (booking) => {
+    const status = booking.status;
+    const tracking = booking.liveTracking || {};
 
-    return messages[status] || 'Your booking status is being updated.';
+    if (status === 'in-progress') {
+      return 'Your technician is currently working on your repair.';
+    }
+
+    if (tracking.stoppedAt && !tracking.isActive) {
+      return 'Your technician has arrived at your location.';
+    }
+
+    if (tracking.isActive) {
+      return 'Your technician is on the way to your location.';
+    }
+
+    if (status === 'accepted') {
+      return 'Your technician has accepted the repair request.';
+    }
+
+    if (status === 'assigned') {
+      return 'A technician has been assigned to your booking.';
+    }
+
+    return 'Your booking is waiting for technician assignment.';
   };
 
-  const renderTimeline = (status) => {
-    const currentStep = getCurrentStep(status);
+  // Render the seven-stage progress timeline
+  const renderTimeline = (booking) => {
+    const currentIndex = getCurrentProgressIndex(booking);
 
     return (
-      <div className="tracking-timeline">
-        {statusSteps.map((step, index) => {
-          const completed = index <= currentStep;
-          const current = index === currentStep;
+      <div className="overview-progress-section">
 
-          return (
-            <div
-              className="tracking-timeline-step"
-              key={step.id}
-            >
-              <div className="tracking-timeline-marker">
-                {completed ? (
-                  <CheckCircle size={20} />
-                ) : (
-                  <Circle size={20} />
-                )}
+        <div className="overview-progress-heading">
+          <div>
+            <h4>Repair Progress</h4>
+            <p>Follow every step of your repair service.</p>
+          </div>
+
+          <span className="overview-progress-count">
+            {currentIndex + 1}/7
+          </span>
+        </div>
+
+        <div className="overview-progress-timeline">
+          {progressStages.map((stage, index) => {
+            const StepIcon = stage.icon;
+            const completed = index <= currentIndex;
+            const current = index === currentIndex;
+
+            return (
+              <div
+                className={`overview-progress-step ${completed ? 'completed' : 'pending'
+                  } ${current ? 'current' : ''}`}
+                key={stage.label}
+              >
+                <div className="overview-progress-icon">
+                  {completed ? (
+                    <CheckCircle2 size={19} />
+                  ) : (
+                    <StepIcon size={19} />
+                  )}
+                </div>
+
+                <span className="overview-progress-label">
+                  {stage.label}
+                </span>
               </div>
+            );
+          })}
+        </div>
 
-              <div>
-                <strong className={completed ? 'step-completed' : ''}>
-                  {step.label}
-                </strong>
+        <div className="overview-progress-footer">
+          {getProgressMessage(booking)}
+        </div>
 
-                {current && (
-                  <span className="tracking-current-label">
-                    Current status
-                  </span>
-                )}
-              </div>
-
-              {index !== statusSteps.length - 1 && (
-                <div
-                  className={`tracking-timeline-line ${
-                    index < currentStep ? 'line-completed' : ''
-                  }`}
-                />
-              )}
-            </div>
-          );
-        })}
       </div>
     );
   };
@@ -242,7 +393,7 @@ const TrackTechnician = () => {
         </div>
       )}
 
-      {/* Active bookings */}
+      {/* Active Bookings */}
       {!loading && !error && bookings.length > 0 && (
         <div className="tracking-bookings-list">
 
@@ -256,7 +407,7 @@ const TrackTechnician = () => {
                 key={booking._id}
               >
 
-                {/* Booking header */}
+                {/* Booking Header */}
                 <div className="tracking-card-header">
                   <div>
                     <span className="tracking-booking-label">
@@ -278,19 +429,19 @@ const TrackTechnician = () => {
                   </span>
                 </div>
 
-                {/* Status message */}
+                {/* Status Message */}
                 <div className="tracking-status-message">
                   <AlertCircle size={18} />
-                  <span>{getStatusMessage(booking.status)}</span>
+                  <span>{getProgressMessage(booking)}</span>
                 </div>
 
-                {/* Timeline */}
-                <div className="tracking-progress-section">
-                  <h4>Repair Progress</h4>
-                  {renderTimeline(booking.status)}
-                </div>
+                {/* Seven-Stage Progress */}
+                {renderTimeline(booking)}
 
-                {/* Technician */}
+                {/* Technician Live Map */}
+                <TechnicianLiveMap booking={booking} />
+
+                {/* Technician Details */}
                 <div className="tracking-technician-section">
                   <div className="tracking-section-heading">
                     <UserCheck size={19} />
@@ -343,7 +494,7 @@ const TrackTechnician = () => {
                   )}
                 </div>
 
-                {/* Service information */}
+                {/* Service Information */}
                 <div className="tracking-details-grid">
 
                   <div className="tracking-detail-item">
@@ -372,7 +523,7 @@ const TrackTechnician = () => {
 
                 </div>
 
-                {/* Problem description */}
+                {/* Problem Description */}
                 {booking.description && (
                   <div className="tracking-problem">
                     <strong>Problem Description</strong>
@@ -380,7 +531,7 @@ const TrackTechnician = () => {
                   </div>
                 )}
 
-                {/* Uploaded photo */}
+                {/* Uploaded Photo */}
                 {photoUrl && (
                   <div className="tracking-photo">
                     <div>

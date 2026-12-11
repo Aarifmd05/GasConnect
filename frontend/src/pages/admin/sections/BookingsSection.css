@@ -1,38 +1,17 @@
-/* Styles used by the Bookings component. */
 
-:root[data-theme="dark"] .admin-booking-table td {
-color: var(--gc-text);
-    border-bottom-color: var(--gc-border);
-}
-
-:root[data-theme="dark"] .admin-booking-table th {
-background: #0754A0;
-    color: #FFFFFF;
-}
-
-:root[data-theme="dark"] .admin-booking-table tbody tr:hover {
-background: var(--gc-surface-secondary);
-}
-
-:root[data-theme="dark"] .admin-booking-table td small {
-color: var(--gc-muted);
-}
-
-:root[data-theme="dark"] .admin-booking-summary div {
-background: var(--gc-surface);
-    color: #8FC5FF;
-    box-shadow: var(--gc-shadow);
-}
+/* =========================================
+   BOOKING SUMMARY
+========================================= */
 
 .admin-booking-summary {
-display: flex;
+    display: flex;
     flex-wrap: wrap;
     gap: 12px;
     margin: 20px 0;
 }
 
 .admin-booking-summary div {
-display: flex;
+    display: flex;
     align-items: center;
     gap: 9px;
     padding: 13px 17px;
@@ -44,15 +23,20 @@ display: flex;
     font-weight: 600;
 }
 
+
+/* =========================================
+   BOOKING TABLE
+========================================= */
+
 .admin-booking-table {
-width: 100%;
+    width: 100%;
     min-width: 1250px;
     border-collapse: collapse;
 }
 
 .admin-booking-table th,
 .admin-booking-table td {
-padding: 14px;
+    padding: 14px;
     text-align: left;
     vertical-align: top;
     border-bottom: 1px solid #E8EDF3;
@@ -60,126 +44,343 @@ padding: 14px;
 }
 
 .admin-booking-table th {
-background: #0754A0;
+    background: #0754A0;
     color: #FFFFFF;
     font-weight: 600;
     white-space: nowrap;
 }
 
 .admin-booking-table td {
-color: #333333;
+    color: #333333;
 }
 
 .admin-booking-table tbody tr:hover {
-background: var(--gc-background);
+    background: #F7F9FC;
 }
 
 .admin-booking-table td small {
-display: block;
+    display: block;
     margin-top: 5px;
     color: #777777;
     line-height: 1.4;
 }
 
 .admin-booking-address {
-min-width: 190px;
+    min-width: 190px;
     max-width: 260px;
     overflow-wrap: anywhere;
 }
 
-.admin-booking-assign {
-display: flex;
-    flex-direction: column;
-    gap: 7px;
-    min-width: 145px;
-}
-
-.admin-booking-assign select {
-width: 100%;
-    padding: 8px;
-    border: 1px solid #D6DEEA;
-    border-radius: 6px;
-    background: #FFFFFF;
-    color: #333333;
-    font-size: 12px;
-}
-
-.admin-booking-assign button {
-padding: 8px 11px;
-    border: none;
-    border-radius: 6px;
-    background: #0754A0;
-    color: #FFFFFF;
-    font-size: 12px;
-    cursor: pointer;
-}
-
-.admin-booking-assign button:disabled {
-opacity: 0.55;
-    cursor: not-allowed;
-}
-
-@media (max-width: 768px) {
-.admin-booking-summary {
-flex-direction: column;
-}
-}
-
-:root[data-theme="dark"] .admin-booking-assign select {
-background: var(--gc-input-background);
-    color: var(--gc-text);
-    border-color: var(--gc-border);
-}
-
-.admin-booking-assign {
-display: flex;
-    flex-direction: column;
-    gap: 8px;
-    min-width: 145px;
-}
-
-.admin-booking-assign select {
-width: 100%;
-    padding: 9px 10px;
-    border: 1px solid #dce3ed;
-    border-radius: 7px;
-    outline: none;
-    background: #fff;
-}
-
-.admin-booking-assign button {
-display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    width: 100%;
-    padding: 9px 10px;
-    border: none;
-    border-radius: 7px;
-    background: #0754A0;
-    color: #fff;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.admin-booking-assign .admin-publish-all-button {
-background: #F59E0B;
-    color: #fff;
-}
-
-.admin-booking-assign button:disabled {
-opacity: 0.6;
-    cursor: not-allowed;
-}
-
-.admin-booking-assign button:hover:not(:disabled) {
-opacity: 0.9;
-}
-
 .admin-booking-address a {
-display: inline-block;
+    display: inline-block;
     margin-top: 5px;
     color: #0754A0;
     font-size: 12px;
     font-weight: 600;
+}
+
+
+/* =========================================
+   TECHNICIAN ASSIGNMENT
+========================================= */
+
+.admin-booking-assign {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 190px;
+    max-width: 220px;
+}
+
+
+/* Technician Selector */
+
+.admin-technician-dropdown {
+    position: relative;
+    width: 100%;
+}
+
+.admin-booking-assign .admin-technician-select {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #DCE3ED;
+    border-radius: 8px;
+    background: #F8FAFC;
+    color: #344256;
+    font-size: 12px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.admin-booking-assign .admin-technician-select:hover,
+.admin-booking-assign .admin-technician-select.active {
+    border-color: #0754A0;
+    background: #F0F6FC;
+}
+
+.admin-technician-select svg {
+    flex-shrink: 0;
+    color: #64748B;
+    transition: transform 0.2s ease;
+}
+
+.admin-technician-select.active svg {
+    transform: rotate(180deg);
+}
+
+
+/* Dropdown Container */
+
+.admin-technician-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    width: 270px;
+    max-width: 75vw;
+    z-index: 100;
+    overflow: hidden;
+    border: 1px solid #E2E8F0;
+    border-radius: 9px;
+    background: #FFFFFF;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+}
+
+
+/* Search Inside Dropdown */
+
+.admin-technician-dropdown-search {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 12px;
+    border-bottom: 1px solid #EAEFF5;
+    background: #FAFBFD;
+    color: #64748B;
+}
+
+.admin-technician-dropdown-search input {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #334155;
+    font-size: 12px;
+}
+
+.admin-technician-dropdown-search input::placeholder {
+    color: #94A3B8;
+}
+
+
+/* Technician Results */
+
+.admin-technician-options {
+    max-height: 190px;
+    overflow-y: auto;
+}
+
+.admin-booking-assign .admin-technician-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 11px;
+    border: none;
+    border-bottom: 1px solid #F1F5F9;
+    border-radius: 0;
+    background: #FFFFFF;
+    color: #334155;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.admin-booking-assign .admin-technician-option:hover {
+    background: #F5F8FC;
+}
+
+.admin-booking-assign .admin-technician-option.selected {
+    background: #EFF6FF;
+}
+
+.admin-technician-option-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #EFF3F8;
+    color: #475569;
+}
+
+.admin-technician-option-info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.admin-technician-option-info strong {
+    color: #1E293B;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.admin-technician-option-info small {
+    overflow-wrap: anywhere;
+    color: #7B8797;
+    font-size: 10px;
+}
+
+.admin-technician-option > svg {
+    flex-shrink: 0;
+    color: #16845B;
+}
+
+.admin-no-technicians {
+    padding: 13px;
+    margin: 0;
+    color: #B7791F;
+    font-size: 12px;
+    text-align: center;
+}
+
+
+/* =========================================
+   ASSIGNMENT BUTTONS
+========================================= */
+
+.admin-booking-assign > button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 7px;
+    background: #0754A0;
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.admin-booking-assign > button:hover:not(:disabled) {
+    background: #06427D;
+}
+
+.admin-booking-assign > .admin-publish-all-button {
+    background: #E99A17;
+    color: #FFFFFF;
+}
+
+.admin-booking-assign > .admin-publish-all-button:hover:not(:disabled) {
+    background: #CC8310;
+}
+
+.admin-booking-assign > button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+
+/* =========================================
+   DARK THEME
+========================================= */
+
+:root[data-theme="dark"] .admin-booking-summary div {
+    background: var(--gc-surface);
+    color: #8FC5FF;
+    box-shadow: var(--gc-shadow);
+}
+
+:root[data-theme="dark"] .admin-booking-table th {
+    background: #0754A0;
+    color: #FFFFFF;
+}
+
+:root[data-theme="dark"] .admin-booking-table td {
+    color: var(--gc-text);
+    border-bottom-color: var(--gc-border);
+}
+
+:root[data-theme="dark"] .admin-booking-table tbody tr:hover {
+    background: var(--gc-surface-secondary);
+}
+
+:root[data-theme="dark"] .admin-booking-table td small {
+    color: var(--gc-muted);
+}
+
+:root[data-theme="dark"] .admin-booking-assign .admin-technician-select {
+    background: var(--gc-input-background);
+    border-color: var(--gc-border);
+    color: var(--gc-text);
+}
+
+:root[data-theme="dark"] .admin-booking-assign .admin-technician-select:hover,
+:root[data-theme="dark"] .admin-booking-assign .admin-technician-select.active {
+    border-color: #5B9BD5;
+    background: var(--gc-surface-secondary);
+}
+
+:root[data-theme="dark"] .admin-technician-dropdown-menu {
+    background: var(--gc-surface);
+    border-color: var(--gc-border);
+}
+
+:root[data-theme="dark"] .admin-technician-dropdown-search {
+    background: var(--gc-surface-secondary);
+    border-bottom-color: var(--gc-border);
+    color: var(--gc-muted);
+}
+
+:root[data-theme="dark"] .admin-technician-dropdown-search input {
+    color: var(--gc-text);
+}
+
+:root[data-theme="dark"] .admin-booking-assign .admin-technician-option {
+    background: var(--gc-surface);
+    color: var(--gc-text);
+    border-bottom-color: var(--gc-border);
+}
+
+:root[data-theme="dark"] .admin-booking-assign .admin-technician-option:hover,
+:root[data-theme="dark"] .admin-booking-assign .admin-technician-option.selected {
+    background: var(--gc-surface-secondary);
+}
+
+:root[data-theme="dark"] .admin-technician-option-info strong {
+    color: var(--gc-text);
+}
+
+:root[data-theme="dark"] .admin-technician-option-info small {
+    color: var(--gc-muted);
+}
+
+:root[data-theme="dark"] .admin-technician-option-icon {
+    background: var(--gc-surface-secondary);
+    color: #A9C9E8;
+}
+
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 768px) {
+    .admin-booking-summary {
+        flex-direction: column;
+    }
 }

@@ -1,5 +1,4 @@
-
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   CalendarDays,
   Clock,
@@ -32,6 +31,11 @@ export default function AssignedJobs() {
   const [cancelJobId, setCancelJobId] = useState(null);
   const [cancelReason, setCancelReason] = useState('');
   const [cancelDetails, setCancelDetails] = useState('');
+  const [trackingId, setTrackingId] = useState(null);
+  const [trackingProcessingId, setTrackingProcessingId] = useState(null);
+
+  const locationWatchId = useRef(null);
+  const lastLocationSentAt = useRef(0);
 
   const cancellationReasons = [
     'Taking longer than expected',
@@ -73,6 +77,223 @@ export default function AssignedJobs() {
   useEffect(() => {
     fetchJobs();
   }, [fetchJobs]);
+
+  // Automatically resume an active journey after dashboard refresh.
+  useEffect(() => {
+    const activeTrackingJob = jobs.find(
+      job => job.liveTracking?.isActive && job.status === 'accepted'
+    );
+
+    if (activeTrackingJob) {
+      setTrackingId(activeTrackingJob._id);
+      resumeLocationTracking(activeTrackingJob._id);
+    } else {
+      setTrackingId(null);
+    }
+  }, [jobs]);
+
+  // Resume GPS updates for an already active journey.
+  const resumeLocationTracking = jobId => {
+    if (!navigator.geolocation || locationWatchId.current !== null) return;
+
+    locationWatchId.current = navigator.geolocation.watchPosition(
+      async position => {
+        const now = Date.now();
+
+        if (now - lastLocationSentAt.current < 5000) return;
+
+        lastLocationSentAt.current = now;
+
+        try {
+          await fetch(
+            `${API_URL}/bookings/technician/location/update/${jobId}`,
+            {
+              method: 'PUT',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${sessionStorage.getItem('token')}`
+              },
+              body: JSON.stringify({
+                latitude: position.coords.latitude,
+                longitude: position.coords.longitude
+              })
+            }
+          );
+        } catch (err) {
+          console.error('Location update failed:', err);
+        }
+      },
+      err => {
+        setError(`Location tracking error: ${err.message}`);
+      },
+      {
+        enableHighAccuracy: true,
+        maximumAge: 3000,
+        timeout: 15000
+      }
+    );
+  };
+
+  // Start sharing technician location with the customer.
+  const startJourney = jobId => {
+    if (!navigator.geolocation) {
+      setError('Your browser does not support location tracking.');
+      return;
+    }
+
+    setTrackingProcessingId(jobId);
+    setError('');
+    setMessage('');
+
+    navigator.geolocation.getCurrentPosition(
+      async position => {
+        try {
+          const { latitude, longitude } = position.coords;
+
+          const response = await fetch(
+            `${API_URL}/bookings/technician/location/start/${jobId}`,
+            {
+              method: 'PUT',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${sessionStorage.getItem('token')}`
+              },
+              body: JSON.stringify({ latitude, longitude })
+            }
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message || 'Unable to start location tracking.');
+          }
+
+          setTrackingId(jobId);
+          lastLocationSentAt.current = Date.now();
+
+          locationWatchId.current = navigator.geolocation.watchPosition(
+            async updatedPosition => {
+              const now = Date.now();
+
+              if (now - lastLocationSentAt.current < 5000) return;
+
+              lastLocationSentAt.current = now;
+
+              try {
+                await fetch(
+                  `${API_URL}/bookings/technician/location/update/${jobId}`,
+                  {
+                    method: 'PUT',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      Authorization: `Bearer ${sessionStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify({
+                      latitude: updatedPosition.coords.latitude,
+                      longitude: updatedPosition.coords.longitude
+                    })
+                  }
+                );
+              } catch (err) {
+                console.error('Location update failed:', err);
+              }
+            },
+            err => {
+              setError(`Location tracking error: ${err.message}`);
+            },
+            {
+              enableHighAccuracy: true,
+              maximumAge: 3000,
+              timeout: 15000
+            }
+          );
+
+          setJobs(currentJobs =>
+            currentJobs.map(job =>
+              job._id === jobId
+                ? {
+                  ...job,
+                  liveTracking: { ...job.liveTracking, isActive: true }
+                }
+                : job
+            )
+          );
+
+          setMessage('Journey started. Your location is now being shared.');
+        } catch (err) {
+          setError(err.message || 'Unable to start journey.');
+        } finally {
+          setTrackingProcessingId(null);
+        }
+      },
+      err => {
+        setError(`Please allow location access to start your journey: ${err.message}`);
+        setTrackingProcessingId(null);
+      },
+      {
+        enableHighAccuracy: true,
+        maximumAge: 0,
+        timeout: 15000
+      }
+    );
+  };
+
+  // Stop sharing location when the technician reaches the customer.
+  const stopJourney = async jobId => {
+    try {
+      setTrackingProcessingId(jobId);
+      setError('');
+      setMessage('');
+
+      const response = await fetch(
+        `${API_URL}/bookings/technician/location/stop/${jobId}`,
+        {
+          method: 'PUT',
+          headers: {
+            Authorization: `Bearer ${sessionStorage.getItem('token')}`
+          }
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Unable to stop location tracking.');
+      }
+
+      if (locationWatchId.current !== null) {
+        navigator.geolocation.clearWatch(locationWatchId.current);
+        locationWatchId.current = null;
+      }
+
+      setTrackingId(null);
+
+      setJobs(currentJobs =>
+        currentJobs.map(job =>
+          job._id === jobId
+            ? {
+              ...job,
+              liveTracking: { ...job.liveTracking, isActive: false }
+            }
+            : job
+        )
+      );
+
+      setMessage("You've arrived! Location sharing has stopped.");
+    } catch (err) {
+      setError(err.message || 'Unable to stop location tracking.');
+    } finally {
+      setTrackingProcessingId(null);
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      if (locationWatchId.current !== null) {
+        navigator.geolocation.clearWatch(locationWatchId.current);
+      }
+    };
+  }, []);
 
   // Start repair: accepted -> in-progress
   const updateJobStatus = async (jobId, status) => {
@@ -546,10 +767,36 @@ export default function AssignedJobs() {
                   </button>
 
                   {job.status === 'accepted' && (
+                    <>
+                      {!job.liveTracking?.isActive ? (
+                        <button
+                          type="button"
+                          className="assigned-start-btn"
+                          onClick={() => startJourney(job._id)}
+                          disabled={trackingProcessingId !== null || trackingId !== null}
+                        >
+                          <Navigation size={17} />
+                          {trackingProcessingId === job._id ? 'Starting Journey...' : 'Start Journey'}
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className="assigned-start-btn"
+                          onClick={() => stopJourney(job._id)}
+                          disabled={trackingProcessingId !== null}
+                        >
+                          <CheckCircle size={17} />
+                          {trackingProcessingId === job._id ? 'Stopping...' : "I've Arrived"}
+                        </button>
+                      )}
+                    </>
+                  )}
+
+                  {job.status === 'accepted' && (
                     <button
                       className="assigned-start-btn"
                       onClick={() => updateJobStatus(job._id, 'in-progress')}
-                      disabled={processingId !== null}
+                      disabled={processingId !== null || job.liveTracking?.isActive}
                     >
                       <PlayCircle size={17} />
                       {processingId === job._id ? 'Updating...' : 'Start Repair'}

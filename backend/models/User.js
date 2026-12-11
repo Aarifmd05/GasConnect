@@ -213,6 +213,26 @@ const userSchema = new mongoose.Schema({
         default: null
     },
 
+    // Technician Rating Details
+    averageRating: {
+        type: Number,
+        default: 0,
+        min: 0,
+        max: 5
+    },
+
+    totalReviews: {
+        type: Number,
+        default: 0,
+        min: 0
+    },
+
+    completedWorks: {
+        type: Number,
+        default: 0,
+        min: 0
+    },
+
     approvalStatus: {
         type: String,
         enum: ['pending', 'approved', 'rejected'],

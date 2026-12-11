@@ -1,3 +1,5 @@
+
+import { useState } from 'react';
 import './BookingsSection.css';
 
 import {
@@ -6,7 +8,9 @@ import {
     HardHat,
     RefreshCw,
     CheckCircle,
-    AlertCircle
+    AlertCircle,
+    Search,
+    ChevronDown
 } from 'lucide-react';
 
 function BookingsSection({
@@ -24,6 +28,9 @@ function BookingsSection({
     getBookingStatusClass,
     searchTerm
 }) {
+    const [technicianDropdowns, setTechnicianDropdowns] = useState({});
+    const [technicianSearches, setTechnicianSearches] = useState({});
+
     return (
         <div className="admin-bookings-page">
 
@@ -112,7 +119,6 @@ function BookingsSection({
 
             ) : bookingsError ? (
 
-                /* Error State */
                 <div className="admin-customer-message">
                     <AlertCircle size={30} />
                     <p>Booking records could not be loaded.</p>
@@ -120,7 +126,6 @@ function BookingsSection({
 
             ) : filteredBookings.length === 0 ? (
 
-                /* Empty State */
                 <div className="admin-customer-message">
                     <CalendarCheck size={35} />
 
@@ -153,144 +158,305 @@ function BookingsSection({
                         </thead>
 
                         <tbody>
-                            {filteredBookings.map((booking, index) => (
-                                <tr key={booking._id}>
+                            {filteredBookings.map((booking, index) => {
 
-                                    <td>{index + 1}</td>
+                                const isReassignment =
+                                    booking.status === 'reassignment-needed';
 
-                                    <td>
-                                        <strong>
-                                            {booking.customer?.name || 'N/A'}
-                                        </strong>
-                                        <small>
-                                            {booking.customer?.email || 'N/A'}
-                                        </small>
-                                        <small>
-                                            {booking.customer?.phone || 'N/A'}
-                                        </small>
-                                    </td>
+                                const previousTechnicianId =
+                                    booking.cancelledBy?._id ||
+                                    booking.technician?._id;
 
-                                    <td>
-                                        <strong>
-                                            {booking.repairType?.name || 'N/A'}
-                                        </strong>
-                                        <small>
-                                            ₹{booking.repairType?.price ?? 'N/A'}
-                                        </small>
-                                    </td>
+                                const isDropdownOpen =
+                                    !!technicianDropdowns[booking._id];
 
-                                    <td>
-                                        {formatDateTime(booking.bookingDate)}
-                                    </td>
+                                const selectedTechnician =
+                                    approvedTechnicians.find(
+                                        technician =>
+                                            technician._id === selectedTechnicians[booking._id]
+                                    );
 
-                                    <td className="admin-booking-address">
-                                        <span>
-                                            {booking.address || 'N/A'}
-                                        </span>
+                                // Filter technicians for reassignment.
+                                const eligibleTechnicians =
+                                    approvedTechnicians.filter(technician => {
+                                        if (
+                                            isReassignment &&
+                                            technician._id === previousTechnicianId
+                                        ) {
+                                            return false;
+                                        }
 
-                                        {booking.description && (
-                                            <small>{booking.description}</small>
-                                        )}
-                                    </td>
+                                        return true;
+                                    });
 
-                                    <td>
-                                        {booking.technician ? (
-                                            <>
-                                                <strong>
-                                                    {booking.technician.name || 'N/A'}
-                                                </strong>
-                                                <small>
-                                                    {booking.technician.phone || ''}
-                                                </small>
-                                            </>
-                                        ) : (
-                                            'Not assigned'
-                                        )}
-                                    </td>
+                                // Search technicians by name, email or phone.
+                                const search =
+                                    (technicianSearches[booking._id] || '')
+                                        .toLowerCase()
+                                        .trim();
 
-                                    <td>
-                                        <span
-                                            className={`admin-status-badge ${getBookingStatusClass(booking.status)}`}
-                                        >
-                                            {booking.status || 'pending'}
-                                        </span>
-                                    </td>
+                                const availableTechnicians =
+                                    eligibleTechnicians.filter(technician => {
+                                        if (!search) {
+                                            return true;
+                                        }
 
-                                    <td>
+                                        return (
+                                            technician.name?.toLowerCase().includes(search) ||
+                                            technician.email?.toLowerCase().includes(search) ||
+                                            technician.phone?.toLowerCase().includes(search)
+                                        );
+                                    });
 
-                                        {['pending', 'rejected', 'reassignment-needed'].includes(booking.status) ? (
+                                const isSelectedTechnicianValid =
+                                    eligibleTechnicians.some(
+                                        technician =>
+                                            technician._id === selectedTechnicians[booking._id]
+                                    );
 
-                                            <div className="admin-booking-assign">
+                                return (
+                                    <tr key={booking._id}>
 
-                                                <select
-                                                    value={selectedTechnicians[booking._id] || ''}
-                                                    onChange={(e) =>
-                                                        setSelectedTechnicians(prev => ({
-                                                            ...prev,
-                                                            [booking._id]: e.target.value
-                                                        }))
-                                                    }
-                                                >
-                                                    <option value="">
-                                                        Select technician
-                                                    </option>
+                                        <td>{index + 1}</td>
 
-                                                    {approvedTechnicians
-                                                        .filter(technician => {
-                                                            if (booking.status !== 'reassignment-needed') {
-                                                                return true;
-                                                            }
+                                        {/* Customer */}
+                                        <td>
+                                            <strong>
+                                                {booking.customer?.name || 'N/A'}
+                                            </strong>
+                                            <small>
+                                                {booking.customer?.email || 'N/A'}
+                                            </small>
+                                            <small>
+                                                {booking.customer?.phone || 'N/A'}
+                                            </small>
+                                        </td>
 
-                                                            const previousTechnicianId =
-                                                                booking.cancelledBy?._id ||
-                                                                booking.technician?._id;
+                                        {/* Repair Service */}
+                                        <td>
+                                            <strong>
+                                                {booking.repairType?.name || 'N/A'}
+                                            </strong>
+                                            <small>
+                                                ₹{booking.repairType?.price ?? 'N/A'}
+                                            </small>
+                                        </td>
 
-                                                            return technician._id !== previousTechnicianId;
-                                                        })
-                                                        .map(technician => (
-                                                            <option
-                                                                key={technician._id}
-                                                                value={technician._id}
-                                                            >
-                                                                {technician.name}
-                                                            </option>
-                                                        ))}
-                                                </select>
+                                        {/* Booking Date */}
+                                        <td>
+                                            {formatDateTime(booking.bookingDate)}
+                                        </td>
 
-                                                <button
-                                                    onClick={() => handleAssignTechnician(booking._id, selectedTechnicians[booking._id])}
-                                                    disabled={
-                                                        assigningBooking === booking._id ||
-                                                        !selectedTechnicians[booking._id] ||
-                                                        approvedTechnicians.filter(technician =>
-                                                            booking.status !== 'reassignment-needed' ||
-                                                            technician._id !== (
-                                                                booking.cancelledBy?._id ||
-                                                                booking.technician?._id
-                                                            )
-                                                        ).length === 0
-                                                    }
-                                                >
-                                                    {assigningBooking === booking._id
-                                                        ? 'Assigning...'
-                                                        : booking.status === 'reassignment-needed'
-                                                            ? 'Reassign'
-                                                            : 'Assign'}
-                                                </button>
-
-                                            </div>
-
-                                        ) : (
-
-                                            <span className="admin-action-completed">
-                                                No action
+                                        {/* Address */}
+                                        <td className="admin-booking-address">
+                                            <span>
+                                                {booking.address || 'N/A'}
                                             </span>
 
-                                        )}
-                                    </td>
+                                            {booking.description && (
+                                                <small>
+                                                    {booking.description}
+                                                </small>
+                                            )}
+                                        </td>
 
-                                </tr>
-                            ))}
+                                        {/* Technician */}
+                                        <td>
+                                            {booking.technician ? (
+                                                <>
+                                                    <strong>
+                                                        {booking.technician.name || 'N/A'}
+                                                    </strong>
+                                                    <small>
+                                                        {booking.technician.phone || ''}
+                                                    </small>
+                                                </>
+                                            ) : (
+                                                'Not assigned'
+                                            )}
+                                        </td>
+
+                                        {/* Status */}
+                                        <td>
+                                            <span
+                                                className={`admin-status-badge ${getBookingStatusClass(booking.status)}`}
+                                            >
+                                                {booking.status || 'pending'}
+                                            </span>
+                                        </td>
+
+                                        {/* Action */}
+                                        <td>
+                                            {['pending', 'rejected', 'reassignment-needed'].includes(booking.status) ? (
+
+                                                <div className="admin-booking-assign">
+
+                                                    {/* Searchable Technician Dropdown */}
+                                                    <div className="admin-technician-dropdown">
+
+                                                        <button
+                                                            type="button"
+                                                            className={`admin-technician-select ${isDropdownOpen ? 'active' : ''}`}
+                                                            onClick={() => {
+                                                                setTechnicianDropdowns(prev => ({
+                                                                    ...prev,
+                                                                    [booking._id]: !prev[booking._id]
+                                                                }));
+
+                                                                setTechnicianSearches(prev => ({
+                                                                    ...prev,
+                                                                    [booking._id]: ''
+                                                                }));
+                                                            }}
+                                                        >
+                                                            <span>
+                                                                {selectedTechnician
+                                                                    ? selectedTechnician.name
+                                                                    : 'Select Technician'}
+                                                            </span>
+
+                                                            <ChevronDown size={17} />
+                                                        </button>
+
+                                                        {isDropdownOpen && (
+                                                            <div className="admin-technician-dropdown-menu">
+
+                                                                {/* Search Input */}
+                                                                <div className="admin-technician-dropdown-search">
+                                                                    <Search size={16} />
+
+                                                                    <input
+                                                                        type="text"
+                                                                        autoFocus
+                                                                        placeholder="Search name, email or phone..."
+                                                                        value={technicianSearches[booking._id] || ''}
+                                                                        onChange={e =>
+                                                                            setTechnicianSearches(prev => ({
+                                                                                ...prev,
+                                                                                [booking._id]: e.target.value
+                                                                            }))
+                                                                        }
+                                                                    />
+                                                                </div>
+
+                                                                {/* Technician Results */}
+                                                                <div className="admin-technician-options">
+
+                                                                    {availableTechnicians.length > 0 ? (
+
+                                                                        availableTechnicians.map(technician => (
+                                                                            <button
+                                                                                type="button"
+                                                                                key={technician._id}
+                                                                                className={`admin-technician-option ${
+                                                                                    selectedTechnicians[booking._id] === technician._id
+                                                                                        ? 'selected'
+                                                                                        : ''
+                                                                                }`}
+                                                                                onClick={() => {
+                                                                                    setSelectedTechnicians(prev => ({
+                                                                                        ...prev,
+                                                                                        [booking._id]: technician._id
+                                                                                    }));
+
+                                                                                    setTechnicianDropdowns(prev => ({
+                                                                                        ...prev,
+                                                                                        [booking._id]: false
+                                                                                    }));
+
+                                                                                    setTechnicianSearches(prev => ({
+                                                                                        ...prev,
+                                                                                        [booking._id]: ''
+                                                                                    }));
+                                                                                }}
+                                                                            >
+                                                                                <span className="admin-technician-option-icon">
+                                                                                    <HardHat size={17} />
+                                                                                </span>
+
+                                                                                <span className="admin-technician-option-info">
+                                                                                    <strong>
+                                                                                        {technician.name}
+                                                                                    </strong>
+                                                                                    <small>
+                                                                                        {technician.email || 'No email'}
+                                                                                    </small>
+                                                                                    <small>
+                                                                                        {technician.phone || 'No phone'}
+                                                                                    </small>
+                                                                                </span>
+
+                                                                                {selectedTechnicians[booking._id] === technician._id && (
+                                                                                    <CheckCircle size={17} />
+                                                                                )}
+                                                                            </button>
+                                                                        ))
+
+                                                                    ) : (
+
+                                                                        <p className="admin-no-technicians">
+                                                                            No matching technicians found.
+                                                                        </p>
+
+                                                                    )}
+
+                                                                </div>
+                                                            </div>
+                                                        )}
+                                                    </div>
+
+                                                    {/* Assign Selected */}
+                                                    <button
+                                                        onClick={() =>
+                                                            handleAssignTechnician(
+                                                                booking._id,
+                                                                selectedTechnicians[booking._id]
+                                                            )
+                                                        }
+                                                        disabled={
+                                                            assigningBooking === booking._id ||
+                                                            !isSelectedTechnicianValid
+                                                        }
+                                                    >
+                                                        {assigningBooking === booking._id
+                                                            ? 'Assigning...'
+                                                            : isReassignment
+                                                                ? 'Reassign Technician'
+                                                                : 'Assign Selected'}
+                                                    </button>
+
+                                                    {/* Assign to All */}
+                                                    {!isReassignment && (
+                                                        <button
+                                                            className="admin-publish-all-button"
+                                                            onClick={() =>
+                                                                handleAssignTechnician(booking._id, null)
+                                                            }
+                                                            disabled={
+                                                                assigningBooking === booking._id ||
+                                                                approvedTechnicians.length === 0
+                                                            }
+                                                        >
+                                                            {assigningBooking === booking._id
+                                                                ? 'Publishing...'
+                                                                : 'Assign to All'}
+                                                        </button>
+                                                    )}
+
+                                                </div>
+
+                                            ) : (
+
+                                                <span className="admin-action-completed">
+                                                    No action
+                                                </span>
+
+                                            )}
+                                        </td>
+
+                                    </tr>
+                                );
+                            })}
                         </tbody>
 
                     </table>

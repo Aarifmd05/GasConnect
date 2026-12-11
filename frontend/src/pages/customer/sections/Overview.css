@@ -373,3 +373,232 @@
     margin-left: 60px;
   }
 }
+
+/* ================================
+   OVERVIEW LIVE REPAIR PROGRESS
+================================ */
+
+.overview-progress-section {
+  padding: 22px;
+  background: #ffffff;
+  border: 1px solid #e2eaf4;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgba(15, 45, 85, 0.04);
+}
+
+.overview-progress-section .overview-section-heading h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #0754a0;
+}
+
+.overview-progress-status {
+  padding: 7px 12px;
+  color: #7652c8;
+  background: #f0eaff;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.overview-progress-booking {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 13px 15px;
+  background: #f7faff;
+  border: 1px solid #e8edf5;
+  border-radius: 9px;
+}
+
+.overview-progress-booking h4 {
+  margin: 0 0 5px;
+  color: #17365d;
+  font-size: 13px;
+}
+
+.overview-progress-booking span {
+  color: #8492a8;
+  font-size: 11px;
+}
+
+.overview-progress-date {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.overview-progress-timeline {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  margin-top: 28px;
+}
+
+.overview-progress-step {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.overview-progress-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 17px;
+  left: calc(50% + 19px);
+  width: calc(100% - 38px);
+  height: 3px;
+  background: #e4eaf2;
+  border-radius: 10px;
+  z-index: 0;
+}
+
+.overview-progress-step.completed:not(:last-child)::after {
+  background: #16a36a;
+}
+
+.overview-progress-icon {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 2px solid #e2e8f0;
+  border-radius: 50%;
+  background: #f1f5f9;
+  color: #94a3b8;
+  z-index: 1;
+}
+
+.overview-progress-step.completed .overview-progress-icon {
+  color: #16a36a;
+  background: #dcfce7;
+  border-color: #86efac;
+}
+
+.overview-progress-step.current .overview-progress-icon {
+  color: #2563eb;
+  background: #dbeafe;
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 4px #eff6ff;
+}
+
+.overview-progress-label {
+  max-width: 100px;
+  color: #94a3b8;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.overview-progress-step.completed .overview-progress-label {
+  color: #15803d;
+}
+
+.overview-progress-step.current .overview-progress-label {
+  color: #2563eb;
+  font-weight: 700;
+}
+
+.overview-progress-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+  padding: 13px 15px;
+  background: #f0f6ff;
+  border-radius: 9px;
+}
+
+.overview-progress-footer p {
+  margin: 0;
+  color: #536982;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.overview-progress-footer button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: #0754a0;
+  color: #ffffff;
+  border: none;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.overview-progress-footer button:hover {
+  background: #06447f;
+}
+
+/* Mobile */
+
+@media (max-width: 767px) {
+  .overview-progress-section {
+    padding: 15px;
+  }
+
+  .overview-progress-booking {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .overview-progress-date {
+    white-space: normal;
+  }
+
+  .overview-progress-timeline {
+    flex-direction: column;
+    gap: 0;
+    margin-top: 20px;
+  }
+
+  .overview-progress-step {
+    min-height: 53px;
+    flex-direction: row;
+    align-items: center;
+    text-align: left;
+    gap: 13px;
+  }
+
+  .overview-progress-step:not(:last-child)::after {
+    top: 38px;
+    left: 17px;
+    width: 3px;
+    height: 15px;
+  }
+
+  .overview-progress-icon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .overview-progress-label {
+    max-width: none;
+    font-size: 11px;
+  }
+
+  .overview-progress-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

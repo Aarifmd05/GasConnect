@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 import {
   BriefcaseBusiness,
@@ -7,7 +8,9 @@ import {
   RefreshCw,
   CalendarDays,
   MapPin,
-  ArrowRight
+  ArrowRight,
+  Star,
+  MessageSquare
 } from 'lucide-react';
 import './Overview.css';
 
@@ -15,36 +18,52 @@ const API_URL = 'http://localhost:3006/api';
 
 function Overview({ user, isFirstLogin = false }) {
   const [bookings, setBookings] = useState([]);
+  const [technicianProfile, setTechnicianProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const fetchBookings = async () => {
+  const fetchDashboardData = async () => {
     try {
       setLoading(true);
       setError('');
 
       const token = sessionStorage.getItem('token');
 
-      const response = await fetch(
-        `${API_URL}/bookings/technician/my-bookings`,
-        {
+      const [bookingResponse, profileResponse] = await Promise.all([
+        fetch(`${API_URL}/bookings/technician/my-bookings`, {
           headers: {
             Authorization: `Bearer ${token}`
           }
-        }
-      );
+        }),
+        fetch(`${API_URL}/users/technician/profile`, {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        })
+      ]);
 
-      if (!response.ok) {
+      if (!bookingResponse.ok) {
         throw new Error('Unable to load your jobs.');
       }
 
-      const data = await response.json();
+      if (!profileResponse.ok) {
+        throw new Error('Unable to load your technician profile.');
+      }
 
-      const jobs = Array.isArray(data)
-        ? data
-        : data.bookings || data.jobs || data.data || [];
+      const bookingData = await bookingResponse.json();
+      const profileData = await profileResponse.json();
+
+      const jobs = Array.isArray(bookingData)
+        ? bookingData
+        : bookingData.bookings || bookingData.jobs || bookingData.data || [];
 
       setBookings(jobs);
+
+      setTechnicianProfile(
+        profileData.user ||
+        profileData.technician ||
+        profileData
+      );
     } catch (err) {
       setError(err.message || 'Something went wrong.');
     } finally {
@@ -53,10 +72,11 @@ function Overview({ user, isFirstLogin = false }) {
   };
 
   useEffect(() => {
-    fetchBookings();
+    fetchDashboardData();
   }, []);
 
-  const getStatus = (status = '') => status.toLowerCase().replaceAll('_', '-');
+  const getStatus = (status = '') =>
+    status.toLowerCase().replaceAll('_', '-');
 
   const pending = bookings.filter(job =>
     ['pending', 'assigned', 'accepted'].includes(getStatus(job.status))
@@ -69,6 +89,10 @@ function Overview({ user, isFirstLogin = false }) {
   const completed = bookings.filter(job =>
     getStatus(job.status) === 'completed'
   ).length;
+
+  const averageRating = technicianProfile?.averageRating ?? 0;
+  const totalReviews = technicianProfile?.totalReviews ?? 0;
+  const completedWorks = technicianProfile?.completedWorks ?? completed;
 
   const stats = [
     {
@@ -90,10 +114,22 @@ function Overview({ user, isFirstLogin = false }) {
       color: 'purple'
     },
     {
-      title: 'Completed',
-      value: completed,
+      title: 'Completed Works',
+      value: completedWorks,
       icon: CheckCircle,
       color: 'green'
+    },
+    {
+      title: 'Average Rating',
+      value: `${Number(averageRating).toFixed(1)} / 5`,
+      icon: Star,
+      color: 'orange'
+    },
+    {
+      title: 'Total Reviews',
+      value: totalReviews,
+      icon: MessageSquare,
+      color: 'blue'
     }
   ];
 
@@ -123,7 +159,7 @@ function Overview({ user, isFirstLogin = false }) {
 
         <button
           className="overview-refresh"
-          onClick={fetchBookings}
+          onClick={fetchDashboardData}
           disabled={loading}
         >
           <RefreshCw size={16} />
@@ -143,7 +179,9 @@ function Overview({ user, isFirstLogin = false }) {
 
               <div>
                 <p>{stat.title}</p>
-                <h3>{loading ? '—' : stat.value}</h3>
+                <h3>
+                  {loading ? '—' : stat.value}
+                </h3>
               </div>
             </div>
           );
@@ -166,7 +204,7 @@ function Overview({ user, isFirstLogin = false }) {
           ) : error ? (
             <div className="overview-error">
               <p>{error}</p>
-              <button onClick={fetchBookings}>Try Again</button>
+              <button onClick={fetchDashboardData}>Try Again</button>
             </div>
           ) : recentJobs.length === 0 ? (
             <div className="overview-message">

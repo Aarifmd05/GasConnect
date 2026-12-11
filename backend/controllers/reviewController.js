@@ -11,6 +11,7 @@ import User from '../models/User.js';
 // ========================================
 
 // Handles POST /.
+
 export const createReview = async (req, res) => {
     try {
         if (req.user.role !== 'customer') {
@@ -66,16 +67,6 @@ export const createReview = async (req, res) => {
             });
         }
 
-        const existingReview = await Review.findOne({
-            booking: bookingId
-        });
-
-        if (existingReview) {
-            return res.status(409).json({
-                message: 'You have already reviewed this booking'
-            });
-        }
-
         const technician = await User.findOne({
             _id: booking.technician,
             role: 'technician'
@@ -97,9 +88,48 @@ export const createReview = async (req, res) => {
 
         const savedReview = await newReview.save();
 
+        // Calculate the technician's overall rating.
+        const ratingStats = await Review.aggregate([
+            {
+                $match: {
+                    technician: technician._id
+                }
+            },
+            {
+                $group: {
+                    _id: '$technician',
+                    averageRating: { $avg: '$rating' },
+                    totalReviews: { $sum: 1 }
+                }
+            }
+        ]);
+
+        const averageRating = ratingStats.length > 0
+            ? Math.round(ratingStats[0].averageRating * 100) / 100
+            : 0;
+
+        const totalReviews = ratingStats.length > 0
+            ? ratingStats[0].totalReviews
+            : 0;
+
+        // Update technician's overall rating.
+        await User.findByIdAndUpdate(
+            technician._id,
+            {
+                $set: {
+                    averageRating,
+                    totalReviews
+                }
+            }
+        );
+
         return res.status(201).json({
             message: 'Review submitted successfully',
-            review: savedReview
+            review: savedReview,
+            technicianRating: {
+                averageRating,
+                totalReviews
+            }
         });
 
     } catch (error) {

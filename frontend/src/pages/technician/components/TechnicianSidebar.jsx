@@ -1,10 +1,10 @@
-
 import {
   LayoutDashboard,
   ClipboardList,
   BriefcaseBusiness,
   History,
   UserRound,
+  Star,
   LogOut,
   X
 } from 'lucide-react';
@@ -17,6 +17,7 @@ const menuItems = [
   { id: 'requests', label: 'Job Requests', icon: ClipboardList },
   { id: 'assigned', label: 'Assigned Jobs', icon: BriefcaseBusiness },
   { id: 'history', label: 'Work History', icon: History },
+  { id: 'reviews', label: 'Customer Reviews', icon: Star },
   { id: 'profile', label: 'My Profile', icon: UserRound }
 ];
 

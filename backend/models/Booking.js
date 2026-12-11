@@ -82,6 +82,36 @@ const bookingSchema = new mongoose.Schema({
         default: null
     },
 
+
+    // Technician live location tracking
+    liveTracking: {
+        isActive: {
+            type: Boolean,
+            default: false
+        },
+        latitude: {
+            type: Number,
+            default: null
+        },
+        longitude: {
+            type: Number,
+            default: null
+        },
+        lastUpdated: {
+            type: Date,
+            default: null
+        },
+        startedAt: {
+            type: Date,
+            default: null
+        },
+        stoppedAt: {
+            type: Date,
+            default: null
+        }
+    },
+
+
     // Four-digit OTP for physical job completion verification
     completionOtp: {
         type: String,

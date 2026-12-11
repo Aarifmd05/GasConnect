@@ -9,6 +9,7 @@ import JobRequests from './sections/JobRequests';
 import AssignedJobs from './sections/AssignedJobs';
 import WorkHistory from './sections/WorkHistory';
 import TechnicianProfile from './sections/TechnicianProfile';
+import Reviews from './sections/Reviews';
 
 import './TechnicianDashboard.css';
 
@@ -134,7 +135,7 @@ export default function TechnicianDashboard() {
                     if (!details) return null;
 
                     return {
-                        id:booking._id,
+                        id: booking._id,
                         bookingId: booking._id,
                         title: details.title,
                         message: details.message,
@@ -162,39 +163,39 @@ export default function TechnicianDashboard() {
     }, [fetchNotifications]);
 
     const markAsRead = (notificationId) => {
-    setReadNotifications((previous) => {
-        if (previous.includes(notificationId)) {
-            return previous;
-        }
+        setReadNotifications((previous) => {
+            if (previous.includes(notificationId)) {
+                return previous;
+            }
 
-        const updated = [...previous, notificationId];
+            const updated = [...previous, notificationId];
 
-        sessionStorage.setItem(
-            READ_KEY,
-            JSON.stringify(updated)
+            sessionStorage.setItem(
+                READ_KEY,
+                JSON.stringify(updated)
+            );
+
+            return updated;
+        });
+    };
+    const markAllAsRead = () => {
+        const allIds = notifications.map(
+            notification => notification.id
         );
 
-        return updated;
-    });
-};
-const markAllAsRead = () => {
-    const allIds = notifications.map(
-        notification => notification.id
-    );
+        setReadNotifications((previous) => {
+            const updated = [
+                ...new Set([...previous, ...allIds])
+            ];
 
-    setReadNotifications((previous) => {
-        const updated = [
-            ...new Set([...previous, ...allIds])
-        ];
+            sessionStorage.setItem(
+                READ_KEY,
+                JSON.stringify(updated)
+            );
 
-        sessionStorage.setItem(
-            READ_KEY,
-            JSON.stringify(updated)
-        );
-
-        return updated;
-    });
-};
+            return updated;
+        });
+    };
 
     const unreadCount = notifications.filter(
         (notification) => !readNotifications.includes(notification.id)
@@ -218,6 +219,8 @@ const markAllAsRead = () => {
                 return <WorkHistory />;
             case 'profile':
                 return <TechnicianProfile />;
+            case 'reviews':
+                return <Reviews />;
             default:
                 return <Overview user={user} isFirstLogin={isFirstLogin} />;
         }

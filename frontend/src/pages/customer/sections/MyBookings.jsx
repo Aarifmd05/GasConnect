@@ -11,7 +11,8 @@ import {
   XCircle,
   Wrench,
   ShieldCheck,
-  Copy
+  Copy,
+  Star
 } from 'lucide-react';
 
 import './MyBookings.css';
@@ -30,9 +31,11 @@ const MyBookings = () => {
   const [cancellingId, setCancellingId] = useState(null);
   const [filter, setFilter] = useState('all');
 
-  const fetchBookings = useCallback(async () => {
+  const fetchBookings = useCallback(async (showLoader = true) => {
     try {
-      setLoading(true);
+      if (showLoader) {
+        setLoading(true);
+      }
       setError('');
 
       const token = sessionStorage.getItem('token');
@@ -60,12 +63,20 @@ const MyBookings = () => {
       showError(errorMessage);
 
     } finally {
-      setLoading(false);
+      if (showLoader) {
+        setLoading(false);
+      }
     }
   }, []);
 
   useEffect(() => {
     fetchBookings();
+
+    const intervalId = setInterval(() => {
+      fetchBookings(false);
+    }, 5000);
+
+    return () => clearInterval(intervalId);
   }, [fetchBookings]);
 
   const handleCancel = async (bookingId) => {
@@ -272,15 +283,34 @@ const MyBookings = () => {
                   </div>
                 </div>
 
-                <div className="my-booking-info">
+
+                <div className="my-booking-info technician-info">
                   <UserRound size={17} />
                   <div>
                     <small>Technician</small>
                     <strong>
                       {booking.technician?.name || 'Not assigned yet'}
                     </strong>
+
+                    {booking.technician && (
+                      <div className="technician-rating-details">
+                        <span>
+                          <Star size={14} fill="currentColor" />
+                          {Number(booking.technician.averageRating || 0).toFixed(1)} / 5
+                        </span>
+
+                        <span>
+                          {booking.technician.totalReviews || 0} Reviews
+                        </span>
+
+                        <span>
+                          {booking.technician.completedWorks || 0} Completed Works
+                        </span>
+                      </div>
+                    )}
                   </div>
                 </div>
+
 
                 {booking.technician?.phone && (
                   <div className="my-booking-info">

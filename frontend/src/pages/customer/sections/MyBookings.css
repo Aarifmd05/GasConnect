@@ -1,4 +1,8 @@
 
+/* ================================
+   MY BOOKINGS PAGE
+================================ */
+
 .my-bookings-page {
   display: flex;
   flex-direction: column;
@@ -41,6 +45,10 @@
   cursor: not-allowed;
 }
 
+/* ================================
+   BOOKING FILTERS
+================================ */
+
 .booking-filter-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -62,6 +70,10 @@
   color: #ffffff;
   border-color: #0754a0;
 }
+
+/* ================================
+   BOOKING CARDS
+================================ */
 
 .my-bookings-list {
   display: flex;
@@ -114,6 +126,8 @@
   font-size: 11px;
 }
 
+/* Booking Status */
+
 .my-booking-status {
   padding: 7px 12px;
   border-radius: 20px;
@@ -146,6 +160,8 @@
   background: #ffe9e9;
   color: #d64545;
 }
+
+/* Booking Information */
 
 .my-booking-info-grid {
   display: grid;
@@ -186,6 +202,8 @@
   overflow-wrap: anywhere;
 }
 
+/* Booking Description */
+
 .my-booking-description {
   padding: 13px;
   border-radius: 8px;
@@ -203,6 +221,8 @@
   font-size: 12px;
   line-height: 1.6;
 }
+
+/* Booking Actions */
 
 .my-booking-actions {
   display: flex;
@@ -231,6 +251,8 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* Empty State */
 
 .my-bookings-empty {
   padding: 45px 20px;
@@ -263,6 +285,8 @@
   margin: 0;
 }
 
+/* Error Message */
+
 .my-bookings-error {
   display: flex;
   align-items: center;
@@ -274,39 +298,10 @@
   font-size: 12px;
 }
 
-@media (max-width: 650px) {
-  .my-bookings-heading {
-    align-items: flex-start;
-  }
+/* ================================
+   BOOKING COMPLETION OTP
+================================ */
 
-  .my-bookings-heading h2 {
-    font-size: 18px;
-  }
-
-  .my-booking-card {
-    padding: 15px;
-  }
-
-  .my-booking-top {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .my-booking-info-grid {
-    grid-template-columns: 1fr;
-    gap: 17px;
-  }
-
-  .booking-filter-tabs {
-    gap: 7px;
-  }
-
-  .booking-filter-tabs button {
-    padding: 8px 11px;
-    font-size: 11px;
-  }
-}
-/* Booking Completion OTP */
 .booking-completion-otp {
   margin-top: 20px;
   padding: 18px;
@@ -390,7 +385,306 @@
   font-weight: 600;
 }
 
-@media (max-width: 480px) {
+/* ================================
+   CUSTOMER TECHNICIAN TRACKING
+================================ */
+
+.customer-tracking-section {
+  margin-top: 20px;
+  padding: 20px;
+  background: #f8fbff;
+  border: 1px solid #dce8f5;
+  border-radius: 12px;
+}
+
+.customer-tracking-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 17px;
+}
+
+.customer-tracking-heading h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 6px;
+  color: #0754a0;
+  font-size: 16px;
+}
+
+.customer-tracking-heading p {
+  margin: 0;
+  color: #8492a8;
+  font-size: 12px;
+}
+
+/* Journey Status */
+
+.customer-journey-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  background: #ffffff;
+  border: 1px solid #e2eaf4;
+  border-radius: 9px;
+}
+
+.customer-journey-status > svg {
+  flex-shrink: 0;
+  color: #0754a0;
+}
+
+.customer-journey-status > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.customer-journey-status strong {
+  display: block;
+  color: #17365d;
+  font-size: 13px;
+}
+
+.customer-journey-status p {
+  margin: 5px 0 0;
+  color: #8492a8;
+  font-size: 11px;
+}
+
+.customer-live-indicator {
+  padding: 5px 9px;
+  background: #dcfce7;
+  color: #15803d;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+/* Technician Map */
+
+.customer-tracking-map {
+  overflow: hidden;
+  margin-top: 15px;
+  border: 1px solid #dce4ef;
+  border-radius: 10px;
+}
+
+.technician-live-map {
+  width: 100%;
+  height: 300px;
+}
+
+.technician-live-map .leaflet-container {
+  width: 100%;
+  height: 300px;
+  z-index: 1;
+}
+
+.technician-location-marker {
+  background: transparent;
+  border: none;
+}
+
+.technician-marker-pulse {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  background: rgba(7, 84, 160, 0.2);
+  border-radius: 50%;
+}
+
+.technician-marker-dot {
+  width: 13px;
+  height: 13px;
+  background: #0754a0;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.3);
+}
+
+/* ================================
+   PREMIUM REPAIR JOURNEY
+================================ */
+
+.customer-repair-progress {
+  margin-top: 20px;
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #e2eaf4;
+  border-radius: 16px;
+  min-width: 0;
+}
+
+.customer-progress-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 25px;
+}
+
+.customer-progress-heading h4 {
+  margin: 0;
+  color: #17365d;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.customer-progress-heading p {
+  margin: 5px 0 0;
+  color: #8492a8;
+  font-size: 12px;
+}
+
+.customer-progress-count {
+  padding: 6px 11px;
+  border-radius: 20px;
+  background: #eaf2ff;
+  color: #2563eb;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Horizontal Timeline */
+
+.customer-progress-timeline {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  gap: 0;
+}
+
+.customer-progress-step {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 11px;
+}
+
+.customer-progress-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 19px;
+  left: calc(50% + 21px);
+  width: calc(100% - 42px);
+  height: 3px;
+  background: #e4eaf2;
+  border-radius: 10px;
+  z-index: 0;
+}
+
+.customer-progress-step.completed:not(:last-child)::after {
+  background: #16a36a;
+}
+
+/* Timeline Icons */
+
+.customer-progress-icon {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #f1f5f9;
+  color: #94a3b8;
+  border: 2px solid #e2e8f0;
+  z-index: 1;
+  transition: all 0.25s ease;
+}
+
+.customer-progress-step.completed .customer-progress-icon {
+  background: #dcfce7;
+  color: #16a36a;
+  border-color: #86efac;
+}
+
+.customer-progress-step.current .customer-progress-icon {
+  background: #dbeafe;
+  color: #2563eb;
+  border: 2px solid #60a5fa;
+  box-shadow: 0 0 0 5px #eff6ff;
+}
+
+/* Timeline Labels */
+
+.customer-progress-label {
+  max-width: 90px;
+  color: #94a3b8;
+  font-size: 10px;
+  line-height: 1.4;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.customer-progress-step.completed .customer-progress-label {
+  color: #15803d;
+}
+
+.customer-progress-step.current .customer-progress-label {
+  color: #2563eb;
+  font-weight: 700;
+}
+
+/* Progress Message */
+
+.customer-progress-message {
+  margin-top: 23px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f0f6ff;
+  color: #2563eb;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* ================================
+   RESPONSIVE DESIGN
+================================ */
+
+@media (max-width: 767px) {
+  .my-bookings-heading {
+    align-items: flex-start;
+  }
+
+  .my-bookings-heading h2 {
+    font-size: 18px;
+  }
+
+  .my-booking-card {
+    padding: 15px;
+  }
+
+  .my-booking-top {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .my-booking-info-grid {
+    grid-template-columns: 1fr;
+    gap: 17px;
+  }
+
+  .booking-filter-tabs {
+    gap: 7px;
+  }
+
+  .booking-filter-tabs button {
+    padding: 8px 11px;
+    font-size: 11px;
+  }
+
   .booking-otp-code-row {
     flex-wrap: wrap;
   }
@@ -399,4 +693,127 @@
     font-size: 24px;
     letter-spacing: 8px;
   }
+
+  .customer-tracking-section {
+    padding: 13px;
+  }
+
+  .customer-journey-status {
+    padding: 11px;
+  }
+
+  .technician-live-map,
+  .technician-live-map .leaflet-container {
+    height: 250px;
+  }
+
+  .customer-repair-progress {
+    padding: 16px;
+  }
+
+  .customer-progress-heading {
+    margin-bottom: 20px;
+  }
+
+  /* Vertical Journey on Mobile */
+
+  .customer-progress-timeline {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .customer-progress-step {
+    flex-direction: row;
+    align-items: center;
+    text-align: left;
+    min-height: 55px;
+    gap: 14px;
+  }
+
+  .customer-progress-step:not(:last-child)::after {
+    top: 42px;
+    left: 19px;
+    width: 3px;
+    height: 13px;
+  }
+
+  .customer-progress-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .customer-progress-label {
+    max-width: none;
+    font-size: 12px;
+  }
+
+  .customer-progress-message {
+    margin-top: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .booking-otp-code-row {
+    gap: 9px;
+  }
+
+  .booking-otp-code {
+    font-size: 22px;
+    letter-spacing: 7px;
+  }
+}
+
+.technician-info {
+  align-items: flex-start;
+}
+
+.technician-rating-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 9px;
+}
+
+.technician-rating-details span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.technician-rating-details span:first-child {
+  color: #e5a000;
+  font-weight: 600;
+}
+
+.technician-rating-details span:first-child svg {
+  color: #e5a000;
+}
+
+@media (max-width: 600px) {
+  .technician-rating-details {
+    gap: 7px;
+  }
+}
+
+.technician-rating-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.technician-rating-details span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.technician-rating-details span:first-child {
+  color: #e5a000;
+  font-weight: 600;
 }

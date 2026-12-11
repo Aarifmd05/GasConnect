@@ -267,40 +267,40 @@ const CustomerDashboard = () => {
   // Mark one notification as read
   const markAsRead = (id) => {
     setReadNotifications((previous) => {
-        if (previous.includes(id)) {
-            return previous;
-        }
+      if (previous.includes(id)) {
+        return previous;
+      }
 
-        const updated = [...previous, id];
+      const updated = [...previous, id];
 
-        sessionStorage.setItem(
-            'gasconnect_read_notifications',
-            JSON.stringify(updated)
-        );
+      sessionStorage.setItem(
+        'gasconnect_read_notifications',
+        JSON.stringify(updated)
+      );
 
-        return updated;
+      return updated;
     });
-};
+  };
 
   // Mark all notifications as read
   const markAllAsRead = () => {
     const allIds = notifications.map(
-        notification => notification.id
+      notification => notification.id
     );
 
     setReadNotifications((previous) => {
-        const updated = [
-            ...new Set([...previous, ...allIds])
-        ];
+      const updated = [
+        ...new Set([...previous, ...allIds])
+      ];
 
-        sessionStorage.setItem(
-            'gasconnect_read_notifications',
-            JSON.stringify(updated)
-        );
+      sessionStorage.setItem(
+        'gasconnect_read_notifications',
+        JSON.stringify(updated)
+      );
 
-        return updated;
+      return updated;
     });
-};
+  };
 
   // Address selection
   const handleAddressSelect = (address) => {
@@ -407,6 +407,7 @@ const CustomerDashboard = () => {
               user={user}
               isFirstLogin={isFirstLogin}
               onBookRepair={() => handleSectionChange('bookRepair')}
+              onTrackTechnician={() => handleSectionChange('trackTechnician')}
             />
           )}
 

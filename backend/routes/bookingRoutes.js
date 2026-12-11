@@ -11,7 +11,10 @@ import {
     updateBookingStatusAsTechnician,
     cancelBookingAsCustomer,
     cancelBookingAsTechnician,
-    verifyBookingCompletion
+    verifyBookingCompletion,
+    startTechnicianLocationTracking,
+    updateTechnicianLocation,
+    stopTechnicianLocationTracking
 } from '../controllers/bookingController.js';
 
 const router = express.Router();
@@ -42,9 +45,11 @@ router.put('/customer/cancel/:id', authMiddleware, cancelBookingAsCustomer);
 
 // PUT /technician/cancel/:id
 router.put('/technician/cancel/:id', authMiddleware, cancelBookingAsTechnician);
-router.put(
-    '/technician/verify-completion/:id',
-    authMiddleware,
-    verifyBookingCompletion
-);
+router.put('/technician/verify-completion/:id', authMiddleware, verifyBookingCompletion);
+
+// Technician live location tracking
+router.put('/technician/location/start/:id', authMiddleware, startTechnicianLocationTracking);
+router.put('/technician/location/update/:id', authMiddleware, updateTechnicianLocation);
+router.put('/technician/location/stop/:id', authMiddleware, stopTechnicianLocationTracking);
+
 export default router;

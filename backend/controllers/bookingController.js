@@ -155,7 +155,7 @@ export const getMyBookings = async (req, res) => {
         })
             .select('+completionOtp')
             .populate('repairType', 'name price')
-            .populate('technician', 'name phone specialization')
+            .populate('technician', 'name phone specialization averageRating totalReviews completedWorks')
             .sort({ createdAt: -1 });
 
         return res.status(200).json({
@@ -302,7 +302,15 @@ export const assignBookingToTechnician = async (req, res) => {
                 $set: {
                     technician: technicianId || null,
                     status: 'assigned',
-                    completionOtpVerified: false
+                    completionOtpVerified: false,
+
+                    // Reset previous technician's location tracking
+                    'liveTracking.isActive': false,
+                    'liveTracking.latitude': null,
+                    'liveTracking.longitude': null,
+                    'liveTracking.lastUpdated': null,
+                    'liveTracking.startedAt': null,
+                    'liveTracking.stoppedAt': null
                 },
                 $unset: {
                     completionOtp: 1
@@ -722,7 +730,9 @@ export const cancelBookingAsTechnician = async (req, res) => {
                     cancellationDetails:
                         reason === 'Other' ? details.trim() : '',
                     cancelledBy: req.user.id,
-                    cancelledAt: new Date()
+                    cancelledAt: new Date(),
+                    'liveTracking.isActive': false,
+                    'liveTracking.stoppedAt': new Date()
                 },
                 $addToSet: {
                     declinedBy: req.user.id
@@ -795,7 +805,9 @@ export const verifyBookingCompletion = async (req, res) => {
             {
                 $set: {
                     status: 'completed',
-                    completionOtpVerified: true
+                    completionOtpVerified: true,
+                    'liveTracking.isActive': false,
+                    'liveTracking.stoppedAt': new Date()
                 },
                 $unset: {
                     completionOtp: 1
@@ -812,6 +824,24 @@ export const verifyBookingCompletion = async (req, res) => {
                 message: 'Incorrect OTP or booking is not eligible for completion'
             });
         }
+
+        // Update technician's completed works count.
+        const completedWorks = await Booking.countDocuments({
+            technician: req.user.id,
+            status: 'completed'
+        });
+
+        await User.findOneAndUpdate(
+            {
+                _id: req.user.id,
+                role: 'technician'
+            },
+            {
+                $set: {
+                    completedWorks
+                }
+            }
+        );
 
         return res.status(200).json({
             message: 'OTP verified successfully. Job marked as completed.',
@@ -855,7 +885,9 @@ export const cancelBookingAsCustomer = async (req, res) => {
             {
                 $set: {
                     status: 'cancelled',
-                    completionOtpVerified: false
+                    completionOtpVerified: false,
+                    'liveTracking.isActive': false,
+                    'liveTracking.stoppedAt': new Date()
                 },
                 $unset: {
                     completionOtp: 1
@@ -883,6 +915,237 @@ export const cancelBookingAsCustomer = async (req, res) => {
 
         return res.status(500).json({
             message: 'Failed to cancel booking'
+        });
+    }
+};
+
+
+// ==========================================
+// PUT - Technician starts live location sharing
+// ==========================================
+
+export const startTechnicianLocationTracking = async (req, res) => {
+    try {
+        if (req.user.role !== 'technician') {
+            return res.status(403).json({
+                message: 'Only technicians can share their location'
+            });
+        }
+
+        const { latitude, longitude } = req.body;
+        const bookingId = req.params.id;
+
+        if (!mongoose.isValidObjectId(bookingId)) {
+            return res.status(400).json({
+                message: 'Invalid booking ID'
+            });
+        }
+
+        if (
+            typeof latitude !== 'number' ||
+            typeof longitude !== 'number' ||
+            !Number.isFinite(latitude) ||
+            !Number.isFinite(longitude) ||
+            latitude < -90 ||
+            latitude > 90 ||
+            longitude < -180 ||
+            longitude > 180
+        ) {
+            return res.status(400).json({
+                message: 'Please provide valid GPS coordinates'
+            });
+        }
+
+        const technician = await User.findOne({
+            _id: req.user.id,
+            role: 'technician',
+            approvalStatus: 'approved'
+        });
+
+        if (!technician) {
+            return res.status(403).json({
+                message: 'Your technician account is not approved'
+            });
+        }
+
+        const booking = await Booking.findOne({
+            _id: bookingId,
+            technician: req.user.id,
+            status: 'accepted'
+        });
+
+        if (!booking) {
+            return res.status(404).json({
+                message: 'Accepted booking not found or not assigned to you'
+            });
+        }
+
+        const now = new Date();
+
+        console.log('Live tracking data:', booking.liveTracking);
+
+        const wasTrackingActive = booking.liveTracking?.isActive || false;
+
+        booking.liveTracking.isActive = true;
+        booking.liveTracking.latitude = latitude;
+        booking.liveTracking.longitude = longitude;
+        booking.liveTracking.lastUpdated = now;
+
+        if (!wasTrackingActive) {
+            booking.liveTracking.startedAt = now;
+        }
+
+        booking.liveTracking.stoppedAt = null;
+
+        console.log('Booking before save:', booking.liveTracking);
+
+        await booking.save({ validateModifiedOnly: true });
+
+        return res.status(200).json({
+            message: 'Live location sharing started',
+            liveTracking: booking.liveTracking
+        });
+
+    } catch (error) {
+        console.error('Start location tracking error:', error);
+
+        return res.status(500).json({
+            message: 'Failed to start location sharing'
+        });
+    }
+};
+
+
+// ==========================================
+// PUT - Technician updates live location
+// ==========================================
+
+export const updateTechnicianLocation = async (req, res) => {
+    try {
+        if (req.user.role !== 'technician') {
+            return res.status(403).json({
+                message: 'Only technicians can update their location'
+            });
+        }
+
+        const { latitude, longitude } = req.body;
+        const bookingId = req.params.id;
+
+        if (!mongoose.isValidObjectId(bookingId)) {
+            return res.status(400).json({
+                message: 'Invalid booking ID'
+            });
+        }
+
+        if (
+            typeof latitude !== 'number' ||
+            typeof longitude !== 'number' ||
+            !Number.isFinite(latitude) ||
+            !Number.isFinite(longitude) ||
+            latitude < -90 ||
+            latitude > 90 ||
+            longitude < -180 ||
+            longitude > 180
+        ) {
+            return res.status(400).json({
+                message: 'Please provide valid GPS coordinates'
+            });
+        }
+
+        const booking = await Booking.findOneAndUpdate(
+            {
+                _id: bookingId,
+                technician: req.user.id,
+                status: 'accepted',
+                'liveTracking.isActive': true
+            },
+            {
+                $set: {
+                    'liveTracking.latitude': latitude,
+                    'liveTracking.longitude': longitude,
+                    'liveTracking.lastUpdated': new Date()
+                }
+            },
+            {
+                returnDocument: 'after',
+                runValidators: true
+            }
+        );
+
+        if (!booking) {
+            return res.status(404).json({
+                message: 'Active location tracking not found for this booking'
+            });
+        }
+
+        return res.status(200).json({
+            message: 'Location updated successfully',
+            liveTracking: booking.liveTracking
+        });
+
+    } catch (error) {
+        console.error('Update technician location error:', error);
+
+        return res.status(500).json({
+            message: 'Failed to update location'
+        });
+    }
+};
+
+
+// ==========================================
+// PUT - Technician stops live location sharing
+// ==========================================
+
+export const stopTechnicianLocationTracking = async (req, res) => {
+    try {
+        if (req.user.role !== 'technician') {
+            return res.status(403).json({
+                message: 'Only technicians can stop location sharing'
+            });
+        }
+
+        if (!mongoose.isValidObjectId(req.params.id)) {
+            return res.status(400).json({
+                message: 'Invalid booking ID'
+            });
+        }
+
+        const booking = await Booking.findOneAndUpdate(
+            {
+                _id: req.params.id,
+                technician: req.user.id,
+                status: 'accepted',
+                'liveTracking.isActive': true
+            },
+            {
+                $set: {
+                    'liveTracking.isActive': false,
+                    'liveTracking.stoppedAt': new Date()
+                }
+            },
+            {
+                returnDocument: 'after',
+                runValidators: true
+            }
+        );
+
+        if (!booking) {
+            return res.status(404).json({
+                message: 'Active tracking not found for this booking'
+            });
+        }
+
+        return res.status(200).json({
+            message: 'Location sharing stopped successfully',
+            liveTracking: booking.liveTracking
+        });
+
+    } catch (error) {
+        console.error('Stop location tracking error:', error);
+
+        return res.status(500).json({
+            message: 'Failed to stop location sharing'
         });
     }
 };
